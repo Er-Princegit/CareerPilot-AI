@@ -8,12 +8,29 @@ from __future__ import annotations
 
 import os
 import sqlite3
+from datetime import date, datetime
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, Iterable
 
 from flask import current_app, g
 
 BASE_DIR = Path(__file__).resolve().parents[2]
+
+
+def _normalize_row(row: dict[str, Any]) -> dict[str, Any]:
+    """Normalize MySQL/SQLite native types into consistent JSON-safe values."""
+    normalized: dict[str, Any] = {}
+    for key, val in row.items():
+        if isinstance(val, datetime):
+            normalized[key] = val.strftime("%Y-%m-%d %H:%M:%S")
+        elif isinstance(val, date):
+            normalized[key] = val.isoformat()
+        elif isinstance(val, Decimal):
+            normalized[key] = float(val)
+        else:
+            normalized[key] = val
+    return normalized
 
 
 def _is_mysql() -> bool:
@@ -72,9 +89,9 @@ def query_all(sql: str, params: Iterable[Any] = ()) -> list[dict[str, Any]]:
     if _is_mysql():
         with conn.cursor() as cur:
             cur.execute(adapted, tuple(params))
-            return [dict(row) for row in cur.fetchall()]
+            return [_normalize_row(dict(row)) for row in cur.fetchall()]
     cur = conn.execute(adapted, tuple(params))
-    return [dict(row) for row in cur.fetchall()]
+    return [_normalize_row(dict(row)) for row in cur.fetchall()]
 
 
 def query_one(sql: str, params: Iterable[Any] = ()) -> dict[str, Any] | None:
@@ -113,23 +130,44 @@ def init_db(app) -> None:
         if _is_mysql():
             schema_file = BASE_DIR / "migrations" / "schema_mysql.sql"
             sql_text = schema_file.read_text(encoding="utf-8")
+            # Strip SQL line comments so split statements stay clean on PyMySQL
+            cleaned_lines = [
+                line for line in sql_text.splitlines() if not line.strip().startswith("--")
+            ]
+            statements = [s.strip() for s in "\n".join(cleaned_lines).split(";") if s.strip()]
+            target_db = app.config["MYSQL_DATABASE"]
+
             import pymysql  # type: ignore
 
-            # Connect without selecting database first so CREATE DATABASE succeeds.
-            conn = pymysql.connect(
-                host=app.config["MYSQL_HOST"],
-                port=app.config["MYSQL_PORT"],
-                user=app.config["MYSQL_USER"],
-                password=app.config["MYSQL_PASSWORD"],
-                charset="utf8mb4",
-                autocommit=True,
-            )
+            try:
+                conn = pymysql.connect(
+                    host=app.config["MYSQL_HOST"],
+                    port=app.config["MYSQL_PORT"],
+                    user=app.config["MYSQL_USER"],
+                    password=app.config["MYSQL_PASSWORD"],
+                    database=target_db,
+                    charset="utf8mb4",
+                    autocommit=True,
+                )
+                skip_db_ddl = True
+            except Exception:
+                conn = pymysql.connect(
+                    host=app.config["MYSQL_HOST"],
+                    port=app.config["MYSQL_PORT"],
+                    user=app.config["MYSQL_USER"],
+                    password=app.config["MYSQL_PASSWORD"],
+                    charset="utf8mb4",
+                    autocommit=True,
+                )
+                skip_db_ddl = False
+
             try:
                 with conn.cursor() as cur:
-                    for statement in sql_text.split(";"):
-                        clean = statement.strip()
-                        if clean:
-                            cur.execute(clean)
+                    for clean in statements:
+                        upper = clean.upper()
+                        if skip_db_ddl and (upper.startswith("CREATE DATABASE") or upper.startswith("USE ")):
+                            continue
+                        cur.execute(clean)
             finally:
                 conn.close()
         else:

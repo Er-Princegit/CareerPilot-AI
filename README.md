@@ -91,6 +91,8 @@ CareerPilot-AI/
 ├── docs/                           # Architecture, DB schema, API, install, QA, screenshots
 ├── config.py
 ├── requirements.txt
+├── render.yaml                     # Render Blueprint deployment config
+├── Procfile                        # Production Gunicorn start command
 ├── .env.example
 ├── run.py
 ├── LICENSE
@@ -139,6 +141,28 @@ AI_MODEL=                 # optional override (e.g., gpt-4o-mini or gemini-2.0-f
 AI_BASE_URL=              # optional for OpenAI-compatible gateways
 ```
 > Leave `AI_API_KEY` empty to run safely in transparent **Local Rule-Based Fallback Mode**. Never commit `.env` or real API keys.
+
+---
+
+## Deploying to Render
+
+This repository ships ready-to-use [`render.yaml`](render.yaml) and [`Procfile`](Procfile) configs with `gunicorn` in `requirements.txt`.
+
+1. Push/connect `https://github.com/Er-Princegit/CareerPilot-AI` in Render (**New → Blueprint**).
+2. Render automatically configures `PYTHON_VERSION=3.12.7`, `FLASK_ENV=production`, `SECRET_KEY` (auto-generated), `SESSION_COOKIE_SECURE=true`, and `gunicorn run:app --bind 0.0.0.0:$PORT --workers 2 --timeout 60`.
+3. For persistent data across redeploys, set `DB_ENGINE=mysql` and provide your managed MySQL `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, and `MYSQL_DATABASE` environment variables in Render (free-tier SQLite storage is ephemeral).
+4. Optionally add `AI_PROVIDER=gemini` (or `openai`) and `AI_API_KEY` in Render Environment settings to enable live LLM analysis.
+
+---
+
+## Verified Test Status
+
+- **Live HTTP E2E Audit (`http://127.0.0.1:5050`):** **35 / 35 checks passed** covering registration, login/logout, session invalidation, security headers, CSRF enforcement, all 7 dashboard pages, applications CRUD/search/filter/CSV, SQL injection safety, spoofed PDF rejection, PDF upload/parsing/download, interview Q&A generation/bookmarking/sessions, skills CRUD/study logs/recommendations, analytics aggregation, profile updates, and cross-user isolation (SQLite engine + rule-based fallback mode).
+- **Automated Unit/Integration Suite (`python3 -m unittest discover -s tests -v`):** **8 / 8 tests passed**.
+- **Desktop & Mobile Visual Checks:** Verified landing, login, dark/light dashboard, analytics charts (offline Canvas fallback), and `360px`/`390px` mobile layouts (fixed `.card` grid `min-width: 0` overflow and balanced 5th KPI card on mobile).
+- **Pending Live Environment Tests (not executed locally):**
+  - Live **MySQL** runtime test (`mysqld` was stopped and `PyMySQL` not installed in the audit Python environment; MySQL date/decimal JSON normalization and comment-safe DDL init were audited and patched).
+  - Live **Gemini / OpenAI** API test (no API key was configured in the local environment; `GOOGLE_API_KEY` support was added alongside `AI_API_KEY`/`GEMINI_API_KEY`/`OPENAI_API_KEY`).
 
 ---
 

@@ -71,8 +71,9 @@ class Config:
     AI_PROVIDER = os.environ.get("AI_PROVIDER", "auto").strip().lower()
     AI_API_KEY = (
         os.environ.get("AI_API_KEY")
-        or os.environ.get("OPENAI_API_KEY")
         or os.environ.get("GEMINI_API_KEY")
+        or os.environ.get("GOOGLE_API_KEY")
+        or os.environ.get("OPENAI_API_KEY")
         or ""
     ).strip()
     AI_MODEL = os.environ.get("AI_MODEL", "").strip()

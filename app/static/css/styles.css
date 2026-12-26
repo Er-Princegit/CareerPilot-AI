@@ -220,6 +220,8 @@ img, svg { display: block; max-width: 100%; }
   border-radius: var(--radius-lg);
   padding: 1.35rem;
   box-shadow: var(--shadow-sm);
+  min-width: 0;
+  max-width: 100%;
 }
 .card-header {
   display: flex;
@@ -987,8 +989,17 @@ tbody tr:hover { background: var(--bg-card-hover); }
   .mobile-menu-btn { display: inline-grid; }
 }
 
+.page-content > *,
+.dash-grid > *,
+.grid-2 > *,
+.grid-3 > *,
+.kpi-grid > * {
+  min-width: 0;
+}
+
 @media (max-width: 640px) {
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi-grid .kpi-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .features-grid, .grid-3, .form-grid, .mini-kpi-grid { grid-template-columns: 1fr; }
   .score-box { flex-direction: column; align-items: flex-start; }
   .hero-cta-row { flex-direction: column; }

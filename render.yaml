@@ -1,0 +1,41 @@
+# Render Blueprint Deployment Configuration for CareerPilot AI
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: careerpilot-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn run:app --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      # Database: set DB_ENGINE=mysql and fill MYSQL_* secrets for persistent MySQL.
+      # Note: Render free tier disk resets on redeploy if using SQLite.
+      - key: DB_ENGINE
+        value: sqlite
+      - key: MYSQL_HOST
+        sync: false
+      - key: MYSQL_PORT
+        value: "3306"
+      - key: MYSQL_USER
+        sync: false
+      - key: MYSQL_PASSWORD
+        sync: false
+      - key: MYSQL_DATABASE
+        sync: false
+      # Optional live AI provider (defaults cleanly to Rule-Based Fallback if unset)
+      - key: AI_PROVIDER
+        value: auto
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_MODEL
+        value: ""
