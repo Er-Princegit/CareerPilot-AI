@@ -1,0 +1,100 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Profile &amp; Resume — CareerPilot AI{% endblock %}
+{% block topbar_title %}Student Profile{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Profile &amp; Resume Management</h1>
+    <p>Keep your academic profile, target roles, links, and default PDF resume up to date.</p>
+  </div>
+</div>
+
+<div class="dash-grid">
+  <div class="card">
+    <div class="card-header"><h2 class="card-title">Academic &amp; Career Details</h2></div>
+    <form id="profile-form" class="form-grid">
+      <div class="form-group">
+        <label for="prof_name">Full Name *</label>
+        <input type="text" id="prof_name" required />
+      </div>
+      <div class="form-group">
+        <label for="prof_email">Email Address</label>
+        <input type="email" id="prof_email" disabled style="opacity:0.7;" />
+      </div>
+      <div class="form-group full">
+        <label for="prof_college">College / University</label>
+        <input type="text" id="prof_college" placeholder="e.g., XYZ Institute of Technology" />
+      </div>
+      <div class="form-group">
+        <label for="prof_degree">Degree</label>
+        <input type="text" id="prof_degree" placeholder="B.Tech" />
+      </div>
+      <div class="form-group">
+        <label for="prof_branch">Branch</label>
+        <input type="text" id="prof_branch" placeholder="Computer Science and Engineering" />
+      </div>
+      <div class="form-group">
+        <label for="prof_year">Graduation Year</label>
+        <input type="number" id="prof_year" min="2020" max="2035" placeholder="2027" />
+      </div>
+      <div class="form-group">
+        <label for="prof_cgpa">CGPA (0–10)</label>
+        <input type="number" id="prof_cgpa" step="0.01" min="0" max="10" placeholder="8.5" />
+      </div>
+      <div class="form-group full">
+        <label for="prof_roles">Target Roles</label>
+        <input type="text" id="prof_roles" placeholder="Software Engineer, AI Engineer, Full-Stack Intern" />
+      </div>
+      <div class="form-group full">
+        <label for="prof_interests">Career Interests</label>
+        <textarea id="prof_interests" rows="2" placeholder="AI Engineering, Full-Stack Development, Cloud Systems..."></textarea>
+      </div>
+      <div class="form-group full">
+        <label for="prof_bio">Short Bio</label>
+        <textarea id="prof_bio" rows="2" placeholder="Tell recruiters about your projects and focus areas..."></textarea>
+      </div>
+      <div class="form-group">
+        <label for="prof_github">GitHub URL</label>
+        <input type="url" id="prof_github" placeholder="https://github.com/Er-Princegit" />
+      </div>
+      <div class="form-group">
+        <label for="prof_linkedin">LinkedIn URL</label>
+        <input type="url" id="prof_linkedin" placeholder="https://linkedin.com/in/..." />
+      </div>
+      <div class="form-group full">
+        <button type="submit" class="btn btn-primary" id="save-profile-btn">Save Profile</button>
+      </div>
+    </form>
+  </div>
+
+  <div style="display:grid;gap:1.2rem;align-content:start;">
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Default Resume PDF</h2></div>
+      <div id="saved-resume-info" class="list-row" style="margin-bottom:1rem;">
+        <div>
+          <strong id="saved-resume-name">No resume uploaded yet</strong>
+          <span class="text-xs muted">Upload once to reuse in the Resume Analyzer.</span>
+        </div>
+        <a href="{{ url_for('main.download_resume') }}" class="btn btn-secondary btn-sm" id="download-resume-btn" hidden>Download</a>
+      </div>
+      <form id="profile-resume-form" style="display:grid;gap:0.85rem;">
+        <input type="file" id="profile-resume-file" accept=".pdf,application/pdf" required />
+        <button type="submit" class="btn btn-secondary btn-block">Upload / Replace PDF Resume</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Tracked Technical Skills</h2>
+        <a href="{{ url_for('main.skills') }}" class="text-sm" style="color:var(--primary);font-weight:600;">Manage &rarr;</a>
+      </div>
+      <div id="profile-skills-chips" class="chip-list">
+        <span class="muted text-sm">Loading...</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+{% endblock %}

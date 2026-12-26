@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Sign In — CareerPilot AI{% endblock %}
+{% block body %}
+<div class="auth-page">
+  <aside class="auth-visual">
+    <a href="{{ url_for('main.landing') }}" class="brand">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="CareerPilot AI logo" />
+      <span>CareerPilot <span class="gradient-text">AI</span></span>
+    </a>
+    <div>
+      <h2>Stay organized through every placement round.</h2>
+      <p class="muted">Track applications, analyze resumes against JDs, and practice targeted interview questions from one private workspace.</p>
+      <div class="auth-points">
+        <div class="auth-point"><span class="auth-point-dot"></span><span>Strict per-user isolation backed by relational foreign keys.</span></div>
+        <div class="auth-point"><span class="auth-point-dot"></span><span>Real PDF parsing &amp; transparent AI fallback when offline.</span></div>
+        <div class="auth-point"><span class="auth-point-dot"></span><span>Actionable Chart.js analytics updated directly from your logs.</span></div>
+      </div>
+    </div>
+    <span class="text-xs muted">Built by Prince Kumar &middot; Er-Princegit</span>
+  </aside>
+
+  <main class="auth-form-side">
+    <div class="auth-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <a href="{{ url_for('main.landing') }}" class="text-sm muted">&larr; Back home</a>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+        </button>
+      </div>
+      <h1>Welcome back</h1>
+      <p class="muted text-sm">Sign in to access your CareerPilot AI workspace.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}" style="margin-top:1rem;">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      {% if error %}
+        <div class="alert alert-error" role="alert" style="margin-top:1rem;">{{ error }}</div>
+      {% endif %}
+
+      <form method="POST" class="auth-form" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" value="{{ email }}" placeholder="you@college.edu" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password" />
+        </div>
+        <label style="display:flex;align-items:center;gap:0.5rem;font-weight:500;color:var(--text-muted);cursor:pointer;">
+          <input type="checkbox" name="remember" value="1" style="width:auto;" /> Keep me signed in for 7 days
+        </label>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In</button>
+      </form>
+
+      <div class="auth-footer">
+        Don&rsquo;t have an account? <a href="{{ url_for('auth.register') }}">Create one free</a>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

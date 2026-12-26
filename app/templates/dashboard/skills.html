@@ -1,0 +1,113 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Skill Tracker — CareerPilot AI{% endblock %}
+{% block topbar_title %}Skill Development Tracker{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Skill Development Tracker</h1>
+    <p>Track technical mastery, log study hours, and close skill gaps surfaced from job descriptions.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><h2 class="card-title">Add Technical Skill</h2></div>
+    <form id="skill-form" class="form-grid">
+      <div class="form-group">
+        <label for="skill_name">Skill Name *</label>
+        <input type="text" id="skill_name" required placeholder="e.g., Flask, Docker, DSA" />
+      </div>
+      <div class="form-group">
+        <label for="skill_category">Category</label>
+        <select id="skill_category">
+          <option value="Languages">Languages</option>
+          <option value="Web Development">Web Development</option>
+          <option value="Databases">Databases</option>
+          <option value="AI & ML">AI &amp; ML</option>
+          <option value="CS Core">CS Core</option>
+          <option value="Cloud & DevOps">Cloud &amp; DevOps</option>
+          <option value="Tools">Tools</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="skill_progress">Current Progress: <span id="skill_progress_val" class="mono">50%</span></label>
+        <input type="range" id="skill_progress" min="0" max="100" value="50" />
+      </div>
+      <div class="form-group">
+        <label for="skill_target">Target Level (%)</label>
+        <input type="number" id="skill_target" min="0" max="100" value="85" />
+      </div>
+      <div class="form-group">
+        <label for="skill_priority">Priority</label>
+        <select id="skill_priority">
+          <option value="High">High</option>
+          <option value="Medium" selected>Medium</option>
+          <option value="Low">Low</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="skill_notes">Note (optional)</label>
+        <input type="text" id="skill_notes" placeholder="Current course or goal" />
+      </div>
+      <div class="form-group full">
+        <button type="submit" class="btn btn-primary btn-block">Add Skill</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2 class="card-title">Log Study Progress</h2></div>
+    <form id="study-form" class="form-grid">
+      <div class="form-group full">
+        <label for="study_topic">Topic Studied *</label>
+        <input type="text" id="study_topic" required placeholder="e.g., Binary Search Trees & DFS" />
+      </div>
+      <div class="form-group">
+        <label for="study_skill">Linked Skill</label>
+        <select id="study_skill"><option value="">General</option></select>
+      </div>
+      <div class="form-group">
+        <label for="study_hours">Hours Spent *</label>
+        <input type="number" id="study_hours" step="0.5" min="0.1" max="24" value="1.5" required />
+      </div>
+      <div class="form-group">
+        <label for="study_date">Date</label>
+        <input type="date" id="study_date" required />
+      </div>
+      <div class="form-group">
+        <label for="study_resource">Resource (optional)</label>
+        <input type="text" id="study_resource" placeholder="Docs, LeetCode, course" />
+      </div>
+      <div class="form-group full">
+        <button type="submit" class="btn btn-secondary btn-block">Log Study Session</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="dash-grid">
+  <div class="card">
+    <div class="card-header"><h2 class="card-title">Your Skills</h2></div>
+    <div id="skills-list" class="list-stack">
+      <div class="empty-state"><strong>Loading skills...</strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2 class="card-title">Personalized Recommendations</h2></div>
+    <div id="recs-list" class="list-stack">
+      <div class="empty-state"><strong>Loading recommendations...</strong></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2 class="card-title">Recent Learning Logs</h2></div>
+  <div id="logs-list" class="list-stack">
+    <div class="empty-state"><strong>Loading logs...</strong></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/skills.js') }}"></script>
+{% endblock %}

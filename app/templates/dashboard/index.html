@@ -1,0 +1,169 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Dashboard — CareerPilot AI{% endblock %}
+{% block topbar_title %}Student Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Welcome back, {{ current_user.full_name.split(' ')[0] if current_user else 'Student' }}</h1>
+    <p>Here is a live summary of your placement applications, preparation progress, and interviews.</p>
+  </div>
+  <div class="page-actions">
+    <button type="button" class="btn btn-secondary btn-sm" id="load-sample-btn" hidden>Load Sample Data</button>
+    <a href="{{ url_for('main.applications') }}" class="btn btn-primary btn-sm">+ Add Application</a>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <span class="kpi-label">Total Applications</span>
+    <span class="kpi-value" id="kpi-total">0</span>
+    <span class="kpi-sub">All tracked roles</span>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Applied</span>
+    <span class="kpi-value" id="kpi-applied" style="color:var(--info);">0</span>
+    <span class="kpi-sub">Awaiting response</span>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Shortlisted</span>
+    <span class="kpi-value" id="kpi-shortlisted" style="color:var(--warning);">0</span>
+    <span class="kpi-sub">Moved forward</span>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Selected</span>
+    <span class="kpi-value" id="kpi-selected" style="color:var(--success);">0</span>
+    <span class="kpi-sub">Offers received</span>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Rejected</span>
+    <span class="kpi-value" id="kpi-rejected" style="color:var(--danger);">0</span>
+    <span class="kpi-sub">Closed applications</span>
+  </div>
+</div>
+
+<div class="dash-grid">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Upcoming Interviews</h2>
+      <a href="{{ url_for('main.applications') }}" class="text-sm" style="color:var(--primary);font-weight:600;">Manage &rarr;</a>
+    </div>
+    <div id="upcoming-list" class="list-stack">
+      <div class="empty-state"><strong>Loading...</strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Preparation Progress</h2>
+      <a href="{{ url_for('main.skills') }}" class="text-sm" style="color:var(--primary);font-weight:600;">Track Skills &rarr;</a>
+    </div>
+    <div style="display:grid;gap:1rem;">
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:0.86rem;margin-bottom:0.4rem;">
+          <span>Average Skill Readiness</span>
+          <strong id="prep-pct" class="mono">0%</strong>
+        </div>
+        <div class="progress-bar"><div class="progress-bar-fill" id="prep-bar" style="width:0%;"></div></div>
+      </div>
+      <div class="grid-3">
+        <div class="mini-kpi"><strong id="stat-hours">0h</strong><span>Study (7d)</span></div>
+        <div class="mini-kpi"><strong id="stat-saved-q">0</strong><span>Saved Qs</span></div>
+        <div class="mini-kpi"><strong id="stat-best-match">0%</strong><span>Best Match</span></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+        <a href="{{ url_for('main.resume') }}" class="btn btn-secondary btn-sm">Analyze Resume</a>
+        <a href="{{ url_for('main.interviews') }}" class="btn btn-secondary btn-sm">Practice Questions</a>
+        <a href="{{ url_for('main.analytics') }}" class="btn btn-secondary btn-sm">View Charts</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Recent Activity</h2>
+    <span class="badge {{ 'badge-success' if ai_status.configured else 'badge-muted' }}" id="ai-mode-badge">{{ ai_status.provider }}</span>
+  </div>
+  <div id="activity-list" class="list-stack">
+    <div class="empty-state"><strong>Loading activity...</strong></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const load = async () => {
+      try {
+        const data = await CP.api("/api/dashboard");
+        const s = data.stats;
+        document.getElementById("kpi-total").textContent = s.total_applications;
+        document.getElementById("kpi-applied").textContent = s.applied;
+        document.getElementById("kpi-shortlisted").textContent = s.shortlisted;
+        document.getElementById("kpi-selected").textContent = s.selected;
+        document.getElementById("kpi-rejected").textContent = s.rejected;
+        document.getElementById("prep-pct").textContent = s.preparation_progress + "%";
+        document.getElementById("prep-bar").style.width = s.preparation_progress + "%";
+        document.getElementById("stat-hours").textContent = s.weekly_study_hours + "h";
+        document.getElementById("stat-saved-q").textContent = s.saved_questions;
+        document.getElementById("stat-best-match").textContent = s.best_match_score + "%";
+
+        const sampleBtn = document.getElementById("load-sample-btn");
+        if (s.total_applications === 0 && sampleBtn) {
+          sampleBtn.hidden = false;
+        } else if (sampleBtn) {
+          sampleBtn.hidden = true;
+        }
+
+        const upEl = document.getElementById("upcoming-list");
+        if (!data.upcoming_interviews.length) {
+          upEl.innerHTML = `<div class="empty-state"><strong>No upcoming interviews yet</strong><p>Add an interview date on any application to see it scheduled here.</p></div>`;
+        } else {
+          upEl.innerHTML = data.upcoming_interviews.map(i => `
+            <div class="list-row">
+              <div>
+                <strong>${CP.esc(i.company_name)} — ${CP.esc(i.job_role)}</strong>
+                <span>${CP.esc(i.location)} &middot; ${CP.esc(String(i.interview_date).slice(0,16).replace("T"," "))}</span>
+              </div>
+              <span class="badge ${CP.statusBadge(i.status)}">${CP.esc(i.status)}</span>
+            </div>
+          `).join("");
+        }
+
+        const actEl = document.getElementById("activity-list");
+        if (!data.recent_activities.length) {
+          actEl.innerHTML = `<div class="empty-state"><strong>No activity logged yet</strong><p>Actions across your applications, resume scans, skills, and mock sessions appear here.</p></div>`;
+        } else {
+          actEl.innerHTML = data.recent_activities.map(a => `
+            <div class="list-row">
+              <div>
+                <strong>${CP.esc(a.description)}</strong>
+                <span>${CP.esc(String(a.created_at).slice(0,19))}</span>
+              </div>
+              <span class="badge badge-muted">${CP.esc(a.action_type)}</span>
+            </div>
+          `).join("");
+        }
+      } catch (err) {
+        CP.toast(err.message, "error");
+      }
+    };
+
+    const sampleBtn = document.getElementById("load-sample-btn");
+    if (sampleBtn) {
+      sampleBtn.addEventListener("click", async () => {
+        sampleBtn.disabled = true;
+        try {
+          const res = await CP.api("/api/sample-data", { method: "POST" });
+          CP.toast(res.message, "success");
+          await load();
+        } catch (err) {
+          CP.toast(err.message, "error");
+        } finally {
+          sampleBtn.disabled = false;
+        }
+      });
+    }
+    load();
+  });
+</script>
+{% endblock %}

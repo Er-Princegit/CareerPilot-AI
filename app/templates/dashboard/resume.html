@@ -1,0 +1,77 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}AI Resume Analyzer — CareerPilot AI{% endblock %}
+{% block topbar_title %}AI Resume Analyzer{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>AI Resume Analyzer</h1>
+    <p>Upload a PDF resume or paste text to extract skills, compare against a job description, and receive actionable improvements.</p>
+  </div>
+  <span class="badge {{ 'badge-success' if ai_status.configured else 'badge-warning' }}" title="{{ ai_status.note }}">
+    {{ 'Live AI: ' + ai_status.provider if ai_status.configured else 'Rule-Based Fallback (No API Key)' }}
+  </span>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Analyze Your Resume</h2>
+      <label class="text-xs muted" style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;">
+        <input type="checkbox" id="use-saved-resume" style="width:auto;" /> Use saved profile resume
+      </label>
+    </div>
+
+    <form id="resume-form" style="display:grid;gap:1rem;">
+      <div class="dropzone" id="resume-dropzone" role="button" tabindex="0" aria-label="Upload PDF resume">
+        <input type="file" id="resume-file" accept=".pdf,application/pdf" hidden />
+        <strong id="dropzone-label">Click or drag &amp; drop a PDF resume</strong>
+        <span>Max 5 MB &middot; Validated for real %PDF- header</span>
+      </div>
+
+      <div class="form-group">
+        <label for="target-role">Target Role</label>
+        <input type="text" id="target-role" placeholder="e.g., Python Full-Stack Intern / AI Engineer" />
+      </div>
+
+      <div class="form-group">
+        <label for="jd-input">Target Job Description (recommended for match %)</label>
+        <textarea id="jd-input" rows="4" placeholder="Paste the job description or required technical skills..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="resume-text">Or Paste Resume Text Directly (optional fallback)</label>
+        <textarea id="resume-text" rows="4" placeholder="Useful if your PDF is image-based or for quick experiments..."></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" id="analyze-btn">
+        Analyze Resume
+      </button>
+    </form>
+  </div>
+
+  <div class="card" id="analysis-result-card">
+    <div class="card-header">
+      <h2 class="card-title">Analysis Result</h2>
+      <span class="badge badge-muted" id="result-mode-badge">Waiting</span>
+    </div>
+    <div id="analysis-result">
+      <div class="empty-state">
+        <strong>No analysis yet</strong>
+        <p>Upload a PDF resume or paste your resume text alongside a job description to see skill alignment, missing keywords, and improvement suggestions.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Saved Analysis History</h2>
+  </div>
+  <div id="analysis-history" class="list-stack">
+    <div class="empty-state"><strong>Loading history...</strong></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/resume.js') }}"></script>
+{% endblock %}

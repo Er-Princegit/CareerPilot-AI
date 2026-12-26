@@ -1,0 +1,130 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}AI Interview Preparation — CareerPilot AI{% endblock %}
+{% block topbar_title %}AI Interview Prep Studio{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Interview Preparation</h1>
+    <p>Generate Technical, HR, System Design, or JD-tailored questions with model answers and log mock sessions.</p>
+  </div>
+  <span class="badge {{ 'badge-success' if ai_status.configured else 'badge-warning' }}">
+    {{ 'Live AI: ' + ai_status.provider if ai_status.configured else 'Local Question Bank Fallback' }}
+  </span>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><h2 class="card-title">Generate Practice Questions</h2></div>
+    <form id="gen-q-form" class="form-grid">
+      <div class="form-group">
+        <label for="q-category">Category</label>
+        <select id="q-category">
+          <option value="Technical">Technical</option>
+          <option value="HR">HR</option>
+          <option value="System Design">System Design</option>
+          <option value="Job Description">Job Description</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="q-difficulty">Difficulty</label>
+        <select id="q-difficulty">
+          <option value="Easy">Easy</option>
+          <option value="Medium" selected>Medium</option>
+          <option value="Hard">Hard</option>
+          <option value="All">Mixed</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="q-topic">Topic Focus (optional)</label>
+        <input type="text" id="q-topic" placeholder="e.g., Flask, SQL, DSA, NLP" />
+      </div>
+      <div class="form-group">
+        <label for="q-count">Count</label>
+        <select id="q-count">
+          <option value="2">2 questions</option>
+          <option value="4" selected>4 questions</option>
+          <option value="6">6 questions</option>
+        </select>
+      </div>
+      <div class="form-group full" id="q-jd-group" hidden>
+        <label for="q-jd">Job Description *</label>
+        <textarea id="q-jd" rows="3" placeholder="Paste target job description..."></textarea>
+      </div>
+      <div class="form-group full">
+        <button type="submit" class="btn btn-primary btn-block" id="gen-q-btn">Generate Questions</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2 class="card-title">Log Mock Interview Session</h2></div>
+    <form id="session-form" class="form-grid">
+      <div class="form-group full">
+        <label for="session_title">Session Title *</label>
+        <input type="text" id="session_title" required placeholder="e.g., Backend Technical Mock #1" />
+      </div>
+      <div class="form-group">
+        <label for="session_category">Category</label>
+        <select id="session_category">
+          <option value="Technical">Technical</option>
+          <option value="HR">HR</option>
+          <option value="Mixed">Mixed</option>
+          <option value="System Design">System Design</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="session_date">Date</label>
+        <input type="date" id="session_date" required />
+      </div>
+      <div class="form-group">
+        <label for="session_score">Self Score (0–100)</label>
+        <input type="number" id="session_score" min="0" max="100" value="75" required />
+      </div>
+      <div class="form-group">
+        <label for="session_duration">Duration (min)</label>
+        <input type="number" id="session_duration" min="1" max="300" value="35" required />
+      </div>
+      <div class="form-group full">
+        <button type="submit" class="btn btn-secondary btn-block">Record Practice Session</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Question Bank</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+      <select id="filter-q-cat" style="width:auto;">
+        <option value="">All Categories</option>
+        <option value="Technical">Technical</option>
+        <option value="HR">HR</option>
+        <option value="System Design">System Design</option>
+        <option value="Job Description">Job Description</option>
+      </select>
+      <select id="filter-q-diff" style="width:auto;">
+        <option value="">All Levels</option>
+        <option value="Easy">Easy</option>
+        <option value="Medium">Medium</option>
+        <option value="Hard">Hard</option>
+      </select>
+      <label class="text-sm" style="display:flex;align-items:center;gap:0.35rem;cursor:pointer;">
+        <input type="checkbox" id="filter-q-saved" style="width:auto;" /> Saved only
+      </label>
+    </div>
+  </div>
+  <div id="questions-list" class="list-stack">
+    <div class="empty-state"><strong>Loading questions...</strong></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2 class="card-title">Practice Session History</h2></div>
+  <div id="sessions-list" class="list-stack">
+    <div class="empty-state"><strong>Loading sessions...</strong></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/interviews.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Create Account — CareerPilot AI{% endblock %}
+{% block body %}
+<div class="auth-page">
+  <aside class="auth-visual">
+    <a href="{{ url_for('main.landing') }}" class="brand">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="CareerPilot AI logo" />
+      <span>CareerPilot <span class="gradient-text">AI</span></span>
+    </a>
+    <div>
+      <h2>Build your placement command center in seconds.</h2>
+      <p class="muted">Keep every internship application, skill milestone, resume scan, and mock interview organized securely.</p>
+      <div class="auth-points">
+        <div class="auth-point"><span class="auth-point-dot"></span><span>Passwords hashed securely with Werkzeug salting.</span></div>
+        <div class="auth-point"><span class="auth-point-dot"></span><span>Optional one-click sample data to explore charts right away.</span></div>
+        <div class="auth-point"><span class="auth-point-dot"></span><span>Zero fake stats — every metric comes straight from your account.</span></div>
+      </div>
+    </div>
+    <span class="text-xs muted">Built by Prince Kumar &middot; Er-Princegit</span>
+  </aside>
+
+  <main class="auth-form-side">
+    <div class="auth-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <a href="{{ url_for('main.landing') }}" class="text-sm muted">&larr; Back home</a>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+        </button>
+      </div>
+      <h1>Create your account</h1>
+      <p class="muted text-sm">Start tracking internships, resumes, and interview prep.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}" style="margin-top:1rem;">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="POST" class="auth-form" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="form-group">
+          <label for="full_name">Full Name</label>
+          <input type="text" id="full_name" name="full_name" value="{{ form_data.full_name }}" placeholder="e.g., Prince Kumar" required autocomplete="name" />
+          {% if errors.full_name %}<span class="field-error">{{ errors.full_name }}</span>{% endif %}
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" value="{{ form_data.email }}" placeholder="you@college.edu" required autocomplete="email" />
+          {% if errors.email %}<span class="field-error">{{ errors.email }}</span>{% endif %}
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="Min 8 chars, letters & numbers" required autocomplete="new-password" />
+          {% if errors.password %}<span class="field-error">{{ errors.password }}</span>{% endif %}
+        </div>
+        <div class="form-group">
+          <label for="confirm_password">Confirm Password</label>
+          <input type="password" id="confirm_password" name="confirm_password" placeholder="Re-enter password" required autocomplete="new-password" />
+          {% if errors.confirm_password %}<span class="field-error">{{ errors.confirm_password }}</span>{% endif %}
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Create Account</button>
+      </form>
+
+      <div class="auth-footer">
+        Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}
